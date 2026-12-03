@@ -1,0 +1,98 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id             String         @id @default(uuid())
+  name           String
+  email          String         @unique
+  passwordHash   String
+  role           String         @default("CITIZEN") // CITIZEN, ADMIN, OFFICER
+  dob            DateTime?
+  phone          String?
+  departmentId   String?
+  department     Department?    @relation(fields: [departmentId], references: [id])
+  isActive       Boolean        @default(true)
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+
+  complaints         Complaint[]    @relation("CitizenComplaints")
+  assignedComplaints Complaint[]    @relation("OfficerComplaints")
+  statusHistory      StatusHistory[] @relation("ActorHistory")
+}
+
+model Department {
+  id          String       @id @default(uuid())
+  name        String       @unique
+  code        String       @unique
+  description String?
+  isActive    Boolean      @default(true)
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  officers    User[]
+  complaints  Complaint[]
+}
+
+model Complaint {
+  id                String           @id @default(uuid())
+  trackingId        String           @unique
+  title             String
+  category          String           // ROADS, WATER_SUPPLY, PARKS, SANITATION, DRAINAGE, ELECTRICITY, PUBLIC_TRANSPORTATION, POLICE_RELATED, OTHER
+  description       String
+  latitude          Float
+  longitude         Float
+  address           String?
+  status            String           @default("SUBMITTED") // SUBMITTED, VERIFIED, REJECTED, ASSIGNED, IN_PROGRESS, RESOLVED
+  
+  citizenId         String
+  citizen           User             @relation("CitizenComplaints", fields: [citizenId], references: [id])
+  
+  departmentId      String?
+  department        Department?      @relation(fields: [departmentId], references: [id])
+  
+  assignedOfficerId String?
+  assignedOfficer   User?            @relation("OfficerComplaints", fields: [assignedOfficerId], references: [id])
+
+  rejectionReason   String?
+  resolutionDetails String?
+  resolvedPhotoUrl  String?
+  resolvedAt        DateTime?
+
+  createdAt         DateTime         @default(now())
+  updatedAt         DateTime         @updatedAt
+
+  images            ComplaintImage[]
+  statusHistory     StatusHistory[]
+}
+
+model ComplaintImage {
+  id          String    @id @default(uuid())
+  complaintId String
+  complaint   Complaint @relation(fields: [complaintId], references: [id], onDelete: Cascade)
+  imageUrl    String
+  filename    String
+  mimeType    String
+  size        Int
+  createdAt   DateTime  @default(now())
+}
+
+model StatusHistory {
+  id          String          @id @default(uuid())
+  complaintId String
+  complaint   Complaint       @relation(fields: [complaintId], references: [id], onDelete: Cascade)
+  fromStatus  String?
+  toStatus    String
+  actorId     String
+  actor       User            @relation("ActorHistory", fields: [actorId], references: [id])
+  actorName   String?
+  actorRole   String?
+  remarks     String?
+  photoUrl    String?
+  createdAt   DateTime        @default(now())
+}
