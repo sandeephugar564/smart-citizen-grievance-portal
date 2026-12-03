@@ -90,6 +90,30 @@ Visit **`http://localhost:5173`** in your browser.
 
 ---
 
+## ☁️ Cloud Deployment (Render)
+
+This repository includes a unified production setup (`package.json` + `render.yaml`) where the Express server serves both `/api/*`, `/uploads/*`, and the built React frontend (`frontend/dist`), and automatically initializes and seeds the SQLite database on first boot.
+
+### Deploy via Render Blueprint (Recommended)
+1. Open Render Blueprints: https://dashboard.render.com/blueprint/new?repo=https://github.com/sandeephugar564/smart-citizen-grievance-portal
+2. Sign in with GitHub and authorize the repository (`smart-citizen-grievance-portal`).
+3. Click **Apply** — Render reads `render.yaml`, builds the backend & frontend (`npm run build`), generates `JWT_SECRET`, and starts the live web service (`npm start`).
+
+### Manual Render Web Service Settings
+- **Runtime**: Node
+- **Build Command**: `npm run build`
+- **Start Command**: `npm start`
+- **Health Check Path**: `/api/health`
+- **Environment Variables**:
+  - `NODE_VERSION=20`
+  - `DATABASE_URL=file:./dev.db`
+  - `JWT_SECRET=<your-secure-secret>`
+  - `JWT_EXPIRES_IN=7d`
+
+> **Note on Persistence**: Render's free tier uses an ephemeral filesystem (resets on redeploy/spin-down; the app automatically re-seeds demo data on startup). For persistent user data across deploys, attach a Render Persistent Disk or switch `backend/prisma/schema.prisma` to `postgresql`.
+
+---
+
 ## 🧪 Automated End-to-End Test Suite
 
 Run the comprehensive test script to verify all 17 critical acceptance criteria across roles:

@@ -1,17 +1,21 @@
+import path from 'path';
 import { PrismaClient } from '@prisma/client';
 import bcrypt from 'bcryptjs';
+import { fileURLToPath } from 'url';
 
-const prisma = new PrismaClient();
+const defaultPrisma = new PrismaClient();
 
-async function main() {
+export async function seedDatabase(prisma = defaultPrisma, { reset = true } = {}) {
   console.log('Seeding Smart Citizen Grievance System database...');
 
-  // Clear existing records
-  await prisma.statusHistory.deleteMany();
-  await prisma.complaintImage.deleteMany();
-  await prisma.complaint.deleteMany();
-  await prisma.user.deleteMany();
-  await prisma.department.deleteMany();
+  if (reset) {
+    // Clear existing records
+    await prisma.statusHistory.deleteMany();
+    await prisma.complaintImage.deleteMany();
+    await prisma.complaint.deleteMany();
+    await prisma.user.deleteMany();
+    await prisma.department.deleteMany();
+  }
 
   // Common password hashes
   const adminPasswordHash = await bcrypt.hash('Admin@123', 10);
@@ -410,11 +414,16 @@ async function main() {
   console.log('- 10 Sample Complaints across all categories and statuses');
 }
 
-main()
-  .catch((e) => {
-    console.error('Error during seeding:', e);
-    process.exit(1);
-  })
-  .finally(async () => {
-    await prisma.$disconnect();
-  });
+const isDirectExecution =
+  process.argv[1] &&
+  path.resolve(fileURLToPath(import.meta.url)) === path.resolve(process.argv[1]);
+if (isDirectExecution) {
+  seedDatabase(defaultPrisma, { reset: true })
+    .catch((e) => {
+      console.error('Error during seeding:', e);
+      process.exit(1);
+    })
+    .finally(async () => {
+      await defaultPrisma.$disconnect();
+    });
+}

@@ -1,0 +1,10 @@
+{
+  "name": "smart-citizen-grievance-portal",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Smart Citizen Grievance System (Full-Stack Monorepo)",
+  "scripts": {
+    "build": "npm --prefix backend install && npm --prefix backend run db:generate && npm --prefix frontend install --include=dev && npm --prefix frontend run build",
+    "start": "npm --prefix backend run start:prod"
+  }
+}
